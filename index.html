@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BY CS TOOLS - Earn-Style URL Shortener</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            slate: {
+              950: '#0b0f19',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+<style>
+/* --- CSS: /styles.css --- */
+/* Custom Glassmorphism & Premium Styling */
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0b0f19;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Glassmorphic Card Styling */
+.glass-card {
+  background: rgba(15, 23, 42, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Pulsing Proceed Button Animation */
+@keyframes pulse-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.7);
+  }
+  50% {
+    box-shadow: 0 0 0 12px rgba(79, 70, 229, 0);
+  }
+}
+
+.pulse-proceed {
+  animation: pulse-glow 2s infinite;
+}
+
+/* Shimmer Effect for Ads */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.shimmer-bg::after {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  transform: translateX(-100%);
+  background-image: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.05) 20%,
+    rgba(255, 255, 255, 0.1) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: shimmer 2.5s infinite;
+  content: '';
+}
+
+/* Custom Range Input Styling */
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #4f46e5;
+  cursor: pointer;
+  transition: background 0.15s ease-in-out;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  background: #6366f1;
+}
+
+/* Custom transitions */
+.view-section {
+  transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+}
+
+/* Toast Animation */
+@keyframes slide-in {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.toast-slide {
+  animation: slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+</style></head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen selection:bg-indigo-500 selection:text-white">
+
+  <!-- App Container -->
+  <div id="app" class="flex flex-col min-h-screen">
+    
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 w-full border-b border-slate-800 bg-slate-950/80 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="bg-gradient-to-tr from-indigo-600 to-violet-500 p-2 rounded-xl shadow-lg shadow-indigo-500/20">
+            <i data-lucide="layers" class="w-6 h-6 text-white"></i>
+          </div>
+          <div>
+            <span class="font-extrabold text-xl tracking-tight bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">BY CS TOOLS</span>
+            <span class="text-xs block text-slate-400 font-mono">EARN-STYLE PLATFORM</span>
+          </div>
+        </div>
+
+        <!-- User Profile / Role Switcher -->
+        <div class="flex items-center gap-4">
+          <div class="hidden md:flex items-center gap-2 bg-slate-900/80 border border-slate-800 px-3 py-1.5 rounded-lg">
+            <span class="text-xs text-slate-400">Role:</span>
+            <select id="role-selector" class="bg-transparent text-xs font-semibold text-indigo-400 focus:outline-none cursor-pointer">
+              <option value="user" class="bg-slate-900 text-slate-100">Creator (User)</option>
+              <option value="admin" class="bg-slate-900 text-slate-100">Administrator</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center text-indigo-300 font-bold text-sm" id="user-avatar">
+              U
+            </div>
+            <span class="text-sm font-medium hidden sm:inline" id="user-name">Demo Creator</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row gap-8">
+      
+      <!-- Sidebar Navigation -->
+      <aside class="w-full lg:w-64 shrink-0">
+        <nav class="space-y-1.5" id="sidebar-nav">
+          <button data-target="dashboard" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-indigo-600 text-white shadow-lg shadow-indigo-600/10">
+            <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+            Dashboard
+          </button>
+          <button data-target="links" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+            <i data-lucide="link-2" class="w-5 h-5"></i>
+            My Links
+          </button>
+          <button data-target="create-link" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+            <i data-lucide="plus-circle" class="w-5 h-5"></i>
+            Shorten Link
+          </button>
+          <button data-target="admin" id="admin-nav-btn" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50 hidden">
+            <i data-lucide="shield-alert" class="w-5 h-5"></i>
+            Admin Panel
+          </button>
+          <button data-target="settings" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50">
+            <i data-lucide="settings" class="w-5 h-5"></i>
+            Settings
+          </button>
+        </nav>
+
+        <!-- Quick Stats Widget -->
+        <div class="mt-8 p-4 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+          <div class="flex items-center gap-2 text-indigo-400 mb-2">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="text-xs font-bold tracking-wider uppercase">Earning Rate</span>
+          </div>
+          <p class="text-2xl font-extrabold text-slate-100" id="widget-cpm">$5.00 <span class="text-xs text-slate-400 font-normal">/ 1k views</span></p>
+          <p class="text-xs text-slate-400 mt-1">Earn money for every visitor completing the 4-step verification.</p>
+        </div>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="flex-1 min-w-0">
+        
+        <!-- VIEW: DASHBOARD -->
+        <section id="view-dashboard" class="view-section space-y-8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-3xl font-extrabold tracking-tight text-slate-100">Performance Dashboard</h1>
+              <p class="text-slate-400 mt-1">Real-time analytics and monetization insights.</p>
+            </div>
+            <button onclick="app.switchView('create-link')" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Shorten New Link
+            </button>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 mb-4">
+                <span class="text-sm font-medium">Total Views</span>
+                <i data-lucide="eye" class="w-5 h-5 text-indigo-400"></i>
+              </div>
+              <div>
+                <h3 class="text-3xl font-extrabold text-slate-100" id="stat-total-views">0</h3>
+                <p class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
+                  <i data-lucide="trending-up" class="w-3 h-3"></i> +12.4% this week
+                </p>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 mb-4">
+                <span class="text-sm font-medium">Total Earnings</span>
+                <i data-lucide="dollar-sign" class="w-5 h-5 text-emerald-400"></i>
+              </div>
+              <div>
+                <h3 class="text-3xl font-extrabold text-slate-100" id="stat-total-earnings">$0.00</h3>
+                <p class="text-xs text-emerald-400 flex items-center gap-1 mt-1">
+                  <i data-lucide="trending-up" class="w-3 h-3"></i> +8.2% this week
+                </p>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 mb-4">
+                <span class="text-sm font-medium">Average CPM</span>
+                <i data-lucide="bar-chart-3" class="w-5 h-5 text-violet-400"></i>
+              </div>
+              <div>
+                <h3 class="text-3xl font-extrabold text-slate-100" id="stat-avg-cpm">$5.00</h3>
+                <p class="text-xs text-slate-400 mt-1">Based on 4-step completion</p>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm flex flex-col justify-between">
+              <div class="flex items-center justify-between text-slate-400 mb-4">
+                <span class="text-sm font-medium">Active Links</span>
+                <i data-lucide="link" class="w-5 h-5 text-pink-400"></i>
+              </div>
+              <div>
+                <h3 class="text-3xl font-extrabold text-slate-100" id="stat-active-links">0</h3>
+                <p class="text-xs text-slate-400 mt-1">All links active and monetized</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Section -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Clicks Chart -->
+            <div class="lg:col-span-2 p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+              <div class="flex items-center justify-between mb-6">
+                <h3 class="text-lg font-bold text-slate-100">Traffic Over Time</h3>
+                <span class="text-xs bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-500/20">Live Updates</span>
+              </div>
+              <div class="h-72 relative">
+                <canvas id="clicksChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Interstitial Churn Funnel -->
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+              <div class="flex items-center justify-between mb-6">
+                <div>
+                  <h3 class="text-lg font-bold text-slate-100">Step Churn Funnel</h3>
+                  <p class="text-xs text-slate-400">Drop-off rate across the 4 steps</p>
+                </div>
+                <i data-lucide="filter" class="w-5 h-5 text-slate-400"></i>
+              </div>
+              <div class="h-72 relative">
+                <canvas id="funnelChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demographic Breakdowns -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+              <h3 class="text-md font-bold text-slate-100 mb-4">Device Distribution</h3>
+              <div class="h-48 relative">
+                <canvas id="deviceChart"></canvas>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+              <h3 class="text-md font-bold text-slate-100 mb-4">Top Browsers</h3>
+              <div class="h-48 relative">
+                <canvas id="browserChart"></canvas>
+              </div>
+            </div>
+            <div class="p-6 rounded-2xl border border-slate-800 bg-slate-900/40 backdrop-blur-sm">
+              <h3 class="text-md font-bold text-slate-100 mb-4">Top Geo-Locations</h3>
+              <div class="h-48 relative">
+                <canvas id="geoChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: MY LINKS -->
+        <section id="view-links" class="view-section space-y-6 hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h1 class="text-3xl font-extrabold tracking-tight text-slate-100">My Shortened Links</h1>
+              <p class="text-slate-400 mt-1">Manage your active links, view performance, and copy URLs.</p>
+            </div>
+            <button onclick="app.switchView('create-link')" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Create Link
+            </button>
+          </div>
+
+          <!-- Links Table / List -->
+          <div class="border border-slate-800 rounded-2xl bg-slate-900/40 backdrop-blur-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-800 bg-slate-950/50 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                    <th class="px-6 py-4">Short Link & Destination</th>
+                    <th class="px-6 py-4">Views</th>
+                    <th class="px-6 py-4">Earnings</th>
+                    <th class="px-6 py-4">Settings</th>
+                    <th class="px-6 py-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="links-table-body" class="divide-y divide-slate-800/60 text-sm">
+                  <!-- Dynamic Content -->
+                </tbody>
+              </table>
+            </div>
+            <div id="links-empty-state" class="p-12 text-center hidden">
+              <i data-lucide="link-2-off" class="w-12 h-12 text-slate-600 mx-auto mb-4"></i>
+              <h3 class="text-lg font-bold text-slate-300">No links found</h3>
+              <p class="text-slate-500 text-sm mt-1">Create your first shortened link to start earning.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: CREATE / EDIT LINK -->
+        <section id="view-create-link" class="view-section space-y-6 hidden">
+          <div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-100" id="form-title">Shorten a New Link</h1>
+            <p class="text-slate-400 mt-1">Configure your destination, alias, and security settings.</p>
+          </div>
+
+          <form id="link-form" class="space-y-6 max-w-2xl bg-slate-900/40 backdrop-blur-sm border border-slate-800 p-8 rounded-2xl">
+            <input type="hidden" id="edit-link-id">
+            
+            <!-- Destination URL -->
+            <div class="space-y-2">
+              <label for="dest-url" class="block text-sm font-semibold text-slate-300">Destination URL *</label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                  <i data-lucide="globe" class="w-5 h-5"></i>
+                </div>
+                <input type="url" id="dest-url" required placeholder="https://example.com/your-long-destination-url" class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+              </div>
+            </div>
+
+            <!-- Custom Alias -->
+            <div class="space-y-2">
+              <label for="custom-alias" class="block text-sm font-semibold text-slate-300">Custom Alias <span class="text-xs text-slate-500">(Optional)</span></label>
+              <div class="relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500 font-mono text-xs">
+                  bycs.tools/
+                </div>
+                <input type="text" id="custom-alias" placeholder="my-custom-slug" class="w-full pl-24 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all font-mono">
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- Password Protection -->
+              <div class="space-y-2">
+                <label for="link-password" class="block text-sm font-semibold text-slate-300">Password Protection <span class="text-xs text-slate-500">(Optional)</span></label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <i data-lucide="lock" class="w-5 h-5"></i>
+                  </div>
+                  <input type="password" id="link-password" placeholder="Leave blank for none" class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+              </div>
+
+              <!-- Expiration Date -->
+              <div class="space-y-2">
+                <label for="link-expiry" class="block text-sm font-semibold text-slate-300">Expiration Date <span class="text-xs text-slate-500">(Optional)</span></label>
+                <div class="relative">
+                  <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                    <i data-lucide="calendar" class="w-5 h-5"></i>
+                  </div>
+                  <input type="date" id="link-expiry" class="w-full pl-10 pr-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition-all">
+                </div>
+              </div>
+            </div>
+
+            <!-- Step Timer Configuration -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <label for="step-timer" class="block text-sm font-semibold text-slate-300">Step Timer Duration</label>
+                <span id="timer-val-display" class="text-xs font-mono text-indigo-400 bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">5 seconds</span>
+              </div>
+              <input type="range" id="step-timer" min="5" max="30" step="5" value="5" class="w-full h-2 bg-slate-950 rounded-lg appearance-none cursor-pointer accent-indigo-500">
+              <p class="text-xs text-slate-500">The duration visitors must wait on each of the 4 interstitial pages before proceeding.</p>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="flex items-center justify-end gap-4 pt-4 border-t border-slate-800/60">
+              <button type="button" onclick="app.switchView('links')" class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all">
+                Cancel
+              </button>
+              <button type="submit" class="flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span id="submit-btn-text">Generate Short Link</span>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- VIEW: ADMIN PANEL -->
+        <section id="view-admin" class="view-section space-y-8 hidden">
+          <div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-100">Administrative Controls</h1>
+            <p class="text-slate-400 mt-1">Manage global platform settings, user accounts, and all shortened links.</p>
+          </div>
+
+          <!-- Admin Tabs -->
+          <div class="border-b border-slate-800 flex gap-6">
+            <button onclick="app.switchAdminTab('links')" id="admin-tab-links-btn" class="pb-4 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 transition-all">Global Links</button>
+            <button onclick="app.switchAdminTab('users')" id="admin-tab-users-btn" class="pb-4 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all">User Management</button>
+            <button onclick="app.switchAdminTab('settings')" id="admin-tab-settings-btn" class="pb-4 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all">Global Settings</button>
+          </div>
+
+          <!-- Admin Tab: Global Links -->
+          <div id="admin-tab-links" class="admin-tab-content space-y-4">
+            <div class="border border-slate-800 rounded-2xl bg-slate-900/40 backdrop-blur-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 bg-slate-950/50 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                      <th class="px-6 py-4">Creator</th>
+                      <th class="px-6 py-4">Short Link & Destination</th>
+                      <th class="px-6 py-4">Views</th>
+                      <th class="px-6 py-4">Timer</th>
+                      <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-links-table-body" class="divide-y divide-slate-800/60 text-sm">
+                    <!-- Dynamic Content -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab: User Management -->
+          <div id="admin-tab-users" class="admin-tab-content space-y-6 hidden">
+            <div class="flex justify-between items-center">
+              <h3 class="text-lg font-bold text-slate-100">Platform Users</h3>
+              <button onclick="app.generateInviteCode()" class="flex items-center gap-2 bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-400 border border-indigo-500/30 px-4 py-2 rounded-xl text-xs font-semibold transition-all">
+                <i data-lucide="key-round" class="w-4 h-4"></i>
+                Generate Invite Code
+              </button>
+            </div>
+
+            <!-- Invite Codes List -->
+            <div id="invite-codes-container" class="hidden p-4 rounded-xl border border-indigo-500/20 bg-indigo-500/5 flex items-center justify-between">
+              <div>
+                <span class="text-xs text-indigo-300 font-semibold block">New Invite Code Generated:</span>
+                <span id="generated-invite-code" class="font-mono text-sm text-white font-bold">INVITE-XXXX</span>
+              </div>
+              <button onclick="app.copyInviteCode()" class="text-xs bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 rounded-lg font-semibold transition-all">
+                Copy Code
+              </button>
+            </div>
+
+            <div class="border border-slate-800 rounded-2xl bg-slate-900/40 backdrop-blur-sm overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-800 bg-slate-950/50 text-slate-400 text-xs font-bold uppercase tracking-wider">
+                      <th class="px-6 py-4">User</th>
+                      <th class="px-6 py-4">Role</th>
+                      <th class="px-6 py-4">Status</th>
+                      <th class="px-6 py-4">Links Created</th>
+                      <th class="px-6 py-4 text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-table-body" class="divide-y divide-slate-800/60 text-sm">
+                    <!-- Dynamic Content -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Tab: Global Settings -->
+          <div id="admin-tab-settings" class="admin-tab-content space-y-6 hidden">
+            <div class="max-w-xl bg-slate-900/40 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl space-y-6">
+              <h3 class="text-lg font-bold text-slate-100">Global Platform Configurations</h3>
+              
+              <div class="space-y-4">
+                <div class="space-y-2">
+                  <label class="block text-sm font-semibold text-slate-300">Global CPM Rate ($)</label>
+                  <input type="number" id="global-cpm" step="0.5" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                  <p class="text-xs text-slate-500">Earnings credited to creators per 1,000 completed interstitial flows.</p>
+                </div>
+
+                <div class="flex items-center justify-between p-4 rounded-xl bg-slate-950 border border-slate-800">
+                  <div>
+                    <span class="text-sm font-semibold text-slate-300 block">Maintenance Mode</span>
+                    <span class="text-xs text-slate-500">Temporarily disable link shortening and redirection.</span>
+                  </div>
+                  <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="global-maintenance" class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-800 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-slate-300 after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                  </label>
+                </div>
+              </div>
+
+              <button onclick="app.saveGlobalSettings()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">
+                Save Global Configurations
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: SETTINGS -->
+        <section id="view-settings" class="view-section space-y-6 hidden">
+          <div>
+            <h1 class="text-3xl font-extrabold tracking-tight text-slate-100">Account Settings</h1>
+            <p class="text-slate-400 mt-1">Manage your profile details and preferences.</p>
+          </div>
+
+          <div class="max-w-xl bg-slate-900/40 backdrop-blur-sm border border-slate-800 p-6 rounded-2xl space-y-6">
+            <div class="space-y-4">
+              <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-300">Display Name</label>
+                <input type="text" id="settings-display-name" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+              <div class="space-y-2">
+                <label class="block text-sm font-semibold text-slate-300">Email Address</label>
+                <input type="email" id="settings-email" class="w-full px-4 py-2.5 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              </div>
+            </div>
+            <button onclick="app.saveUserSettings()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">
+              Save Profile Settings
+            </button>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800 bg-slate-950 py-6 mt-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <p>&copy; 2025 BY CS TOOLS. All rights reserved.</p>
+        <div class="flex gap-4">
+          <a href="#" class="hover:text-slate-300 transition-all">Terms of Service</a>
+          <a href="#" class="hover:text-slate-300 transition-all">Privacy Policy</a>
+          <a href="#" class="hover:text-slate-300 transition-all">API Documentation</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================================================================= -->
+  <!-- INTERSTITIAL FLOW OVERLAY (SIMULATED VISITOR EXPERIENCE) -->
+  <!-- ================================================================= -->
+  <div id="interstitial-overlay" class="fixed inset-0 z-50 bg-slate-950 overflow-y-auto hidden">
+    
+    <!-- Password Gate Modal -->
+    <div id="password-gate" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4 hidden">
+      <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl max-w-md w-full space-y-6 shadow-2xl">
+        <div class="text-center space-y-2">
+          <div class="w-12 h-12 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center mx-auto text-indigo-400">
+            <i data-lucide="lock" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-xl font-bold text-slate-100">Password Protected Link</h3>
+          <p class="text-xs text-slate-400">This link requires a password to access the destination.</p>
+        </div>
+        <div class="space-y-2">
+          <input type="password" id="gate-password-input" placeholder="Enter link password" class="w-full px-4 py-3 bg-slate-950 border border-slate-800 rounded-xl text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-center font-mono">
+          <p id="gate-error-msg" class="text-xs text-rose-400 text-center hidden">Incorrect password. Please try again.</p>
+        </div>
+        <div class="flex gap-3">
+          <button onclick="app.exitInterstitial()" class="w-1/2 py-2.5 rounded-xl text-sm font-semibold text-slate-400 hover:text-slate-200 transition-all">Cancel</button>
+          <button onclick="app.verifyGatePassword()" class="w-1/2 bg-indigo-600 hover:bg-indigo-500 text-white py-2.5 rounded-xl font-semibold text-sm transition-all shadow-lg shadow-indigo-600/20">Verify</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sticky Header / Progress & Timer -->
+    <header class="sticky top-0 z-50 w-full border-b border-slate-800 bg-slate-900/90 backdrop-blur-md py-4 px-6 shadow-lg">
+      <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <span class="text-xs font-bold tracking-wider uppercase bg-indigo-500/10 text-indigo-400 px-2.5 py-1 rounded-full border border-indigo-500/20" id="interstitial-step-badge">Step 1 of 4</span>
+          <span class="text-sm font-semibold text-slate-300 hidden sm:inline">Verifying your destination...</span>
+        </div>
+        
+        <!-- Countdown Timer & Proceed Button -->
+        <div class="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
+          <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 px-4 py-2 rounded-xl">
+            <i data-lucide="clock" class="w-4 h-4 text-indigo-400 animate-pulse"></i>
+            <span class="text-xs text-slate-400">Please wait:</span>
+            <span id="interstitial-timer" class="font-mono font-bold text-indigo-400 text-sm">00s</span>
+          </div>
+          <button id="interstitial-proceed-btn" disabled class="flex items-center gap-2 bg-slate-800 text-slate-500 px-6 py-2.5 rounded-xl font-bold text-sm transition-all cursor-not-allowed">
+            <span>Proceed</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="absolute bottom-0 left-0 h-1 bg-indigo-600 transition-all duration-300" id="interstitial-progress-bar" style="width: 25%;"></div>
+    </header>
+
+    <!-- Interstitial Content (High-Engagement "earn.in" Aesthetic) -->
+    <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
+      
+      <!-- Top Billboard Ad Placeholder -->
+      <div class="w-full bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-slate-800 rounded-2xl p-8 text-center relative overflow-hidden group">
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+        <div class="relative z-10 space-y-2">
+          <span class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">Sponsored Billboard</span>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-100">Supercharge Your Web Traffic with BY CS TOOLS</h2>
+          <p class="text-sm text-slate-400 max-w-xl mx-auto">The ultimate URL shortening platform designed for maximum monetization and seamless link redirection.</p>
+          <div class="pt-2">
+            <a href="#" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl text-xs font-bold transition-all">Learn More <i data-lucide="external-link" class="w-3.5 h-3.5"></i></a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Trust Badges Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+          <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-200 block">SSL Secured</span>
+            <span class="text-[10px] text-slate-500">256-bit Encryption</span>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+          <div class="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-200 block">Fast Redirect</span>
+            <span class="text-[10px] text-slate-500">Optimized Routing</span>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+          <div class="p-2 rounded-lg bg-violet-500/10 text-violet-400">
+            <i data-lucide="user-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-200 block">Verified Link</span>
+            <span class="text-[10px] text-slate-500">Malware Scanned</span>
+          </div>
+        </div>
+        <div class="p-4 rounded-xl border border-slate-800 bg-slate-900/40 flex items-center gap-3">
+          <div class="p-2 rounded-lg bg-pink-500/10 text-pink-400">
+            <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <span class="text-xs font-bold text-slate-200 block">Earn-Safe</span>
+            <span class="text-[10px] text-slate-500">Trusted Platform</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Content Grid (Articles & Banners) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left/Center: Trending Articles Grid (High Engagement) -->
+        <div class="lg:col-span-2 space-y-6">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+            <h3 class="text-lg font-bold text-slate-100 flex items-center gap-2">
+              <i data-lucide="trending-up" class="w-5 h-5 text-indigo-400"></i>
+              Trending Articles
+            </h3>
+            <span class="text-xs text-slate-400">Keep reading while we verify...</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-6" id="trending-articles-grid">
+            <!-- Dynamic Articles -->
+          </div>
+        </div>
+
+        <!-- Right: Sidebar Ads & Widgets -->
+        <div class="space-y-6">
+          
+          <!-- Square Ad Block -->
+          <div class="border border-slate-800 bg-slate-900/40 rounded-2xl p-6 text-center space-y-4 relative overflow-hidden">
+            <span class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase bg-indigo-500/10 px-2 py-0.5 rounded border border-indigo-500/20">Sponsored Ad</span>
+            <div class="w-full h-48 bg-slate-950 rounded-xl flex flex-col items-center justify-center border border-slate-800/60 p-4">
+              <i data-lucide="sparkles" class="w-10 h-10 text-indigo-500 mb-2 animate-bounce"></i>
+              <span class="text-sm font-bold text-slate-200">Unlock Premium Features</span>
+              <p class="text-xs text-slate-500 mt-1">Get custom domains, advanced analytics, and zero-ad redirection.</p>
+            </div>
+            <button class="w-full bg-indigo-600 hover:bg-indigo-500 text-white py-2 rounded-xl text-xs font-bold transition-all">Upgrade Now</button>
+          </div>
+
+          <!-- Security Verification Widget -->
+          <div class="border border-slate-800 bg-slate-900/40 rounded-2xl p-6 space-y-4">
+            <h4 class="text-sm font-bold text-slate-200 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-4 h-4 text-indigo-400"></i>
+              Security Checklist
+            </h4>
+            <ul class="space-y-2.5 text-xs text-slate-400">
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                IP Address Verified
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                No Malicious Scripts Detected
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                Secure Connection Established
+              </li>
+            </ul>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Bottom Banner Ad Placeholder -->
+      <div class="w-full bg-slate-900/40 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
+        <span class="text-[10px] font-bold tracking-widest text-slate-500 uppercase">Advertisement</span>
+        <p class="text-sm font-semibold text-slate-300">Want to advertise with us? Reach over 100k daily active users.</p>
+        <a href="#" class="inline-block text-xs text-indigo-400 hover:underline">Contact advertising@bycs.tools</a>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <!-- Scripts -->
+  
+  
+  
+<script type="text/javascript">
+/* --- Interactivity & DOM Stage Bootstrapper --- */
+(function() {
+  // Safe listener fallback for DOMContentLoaded
+  const orgAddEvt = document.addEventListener;
+  document.addEventListener = function(type, listener, options) {
+    if (type === 'DOMContentLoaded' && document.readyState !== 'loading') {
+      setTimeout(listener, 1);
+    } else {
+      orgAddEvt.call(document, type, listener, options);
+    }
+  };
+
+  // Safe listener fallback for window load
+  const orgWinAddEvt = window.addEventListener;
+  window.addEventListener = function(type, listener, options) {
+    if (type === 'load' && document.readyState === 'complete') {
+      setTimeout(listener, 1);
+    } else {
+      orgWinAddEvt.call(window, type, listener, options);
+    }
+  };
+
+  // Safe callback mapping for window.onload on late loads
+  let winOnload = null;
+  Object.defineProperty(window, 'onload', {
+    set: function(fn) {
+      winOnload = fn;
+      if (document.readyState === 'complete' && fn) {
+        setTimeout(fn, 1);
+      }
+    },
+    get: function() {
+      return winOnload;
+    },
+    configurable: true
+  });
+})();
+
+/* --- Script: /data.js --- */
+// Global Data Store & Initial Mock Data
+window.AppStore = {
+  // Simulated Logged-in User
+  currentUser: {
+    id: "user-1",
+    name: "Demo Creator",
+    email: "creator@bycs.tools",
+    role: "user", // 'user' or 'admin'
+    status: "active"
+  },
+
+  // Global Platform Settings
+  settings: {
+    globalCpm: 5.00,
+    maintenanceMode: false,
+    defaultStepTimer: 5 // seconds
+  },
+
+  // List of Users (for Admin Panel)
+  users: [
+    {
+      id: "user-1",
+      name: "Demo Creator",
+      email: "creator@bycs.tools",
+      role: "user",
+      status: "active",
+      linksCount: 3
+    },
+    {
+      id: "user-2",
+      name: "Alex Rivera",
+      email: "alex@bycs.tools",
+      role: "admin",
+      status: "active",
+      linksCount: 5
+    },
+    {
+      id: "user-3",
+      name: "Sarah Connor",
+      email: "sarah@skynet.com",
+      role: "user",
+      status: "suspended",
+      linksCount: 1
+    }
+  ],
+
+  // Invite Codes
+  inviteCodes: ["INVITE-A9B2", "INVITE-C4D5"],
+
+  // Shortened Links
+  links: [
+    {
+      id: "link-1",
+      originalUrl: "https://github.com/trending",
+      shortUrl: "bycs.tools/git-trends",
+      alias: "git-trends",
+      password: "",
+      expiry: "",
+      stepTimer: 5,
+      creatorId: "user-1",
+      views: 1240,
+      earnings: 6.20,
+      createdAt: "2025-02-10"
+    },
+    {
+      id: "link-2",
+      originalUrl: "https://news.ycombinator.com",
+      shortUrl: "bycs.tools/hn-top",
+      alias: "hn-top",
+      password: "secure123",
+      expiry: "2025-12-31",
+      stepTimer: 10,
+      creatorId: "user-1",
+      views: 850,
+      earnings: 4.25,
+      createdAt: "2025-02-12"
+    },
+    {
+      id: "link-3",
+      originalUrl: "https://tailwindcss.com/docs",
+      shortUrl: "bycs.tools/tw-docs",
+      alias: "tw-docs",
+      password: "",
+      expiry: "2025-01-01", // Expired link
+      stepTimer: 5,
+      creatorId: "user-1",
+      views: 45,
+      earnings: 0.22,
+      createdAt: "2025-01-05"
+    }
+  ],
+
+  // Simulated Click Logs (for Analytics & Funnel Charts)
+  clicks: [
+    // Clicks over time (last 7 days)
+    { date: "2025-02-10", count: 120, device: "Desktop", browser: "Chrome", geo: "United States", stepReached: 4 },
+    { date: "2025-02-11", count: 150, device: "Mobile", browser: "Safari", geo: "United Kingdom", stepReached: 4 },
+    { date: "2025-02-12", count: 180, device: "Desktop", browser: "Firefox", geo: "Germany", stepReached: 3 },
+    { date: "2025-02-13", count: 220, device: "Mobile", browser: "Chrome", geo: "Canada", stepReached: 4 },
+    { date: "2025-02-14", count: 290, device: "Tablet", browser: "Edge", geo: "Australia", stepReached: 2 },
+    { date: "2025-02-15", count: 340, device: "Desktop", browser: "Chrome", geo: "United States", stepReached: 4 },
+    { date: "2025-02-16", count: 410, device: "Mobile", browser: "Safari", geo: "India", stepReached: 1 }
+  ],
+
+  // High-Engagement Trending Articles for Interstitial Pages
+  trendingArticles: [
+    {
+      id: "art-1",
+      title: "The Future of Web Development in 2025: AI-Driven Frameworks",
+      category: "Technology",
+      readTime: "5 min read",
+      image: "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: "art-2",
+      title: "How to Build a High-Yield Passive Income Stream Online",
+      category: "Finance",
+      readTime: "8 min read",
+      image: "https://images.unsplash.com/photo-1559526324-4b87b5e36e44?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: "art-3",
+      title: "10 Essential Cybersecurity Habits to Protect Your Digital Assets",
+      category: "Security",
+      readTime: "6 min read",
+      image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=600&q=80"
+    },
+    {
+      id: "art-4",
+      title: "The Rise of Decentralized Platforms and Web3 Monetization",
+      category: "Crypto",
+      readTime: "10 min read",
+      image: "https://images.unsplash.com/photo-1621761191319-c6fb62004040?auto=format&fit=crop&w=600&q=80"
+    }
+  ]
+};
+
+// Initialize LocalStorage if empty
+if (!localStorage.getItem("bycs_links")) {
+  localStorage.setItem("bycs_links", JSON.stringify(window.AppStore.links));
+}
+if (!localStorage.getItem("bycs_clicks")) {
+  localStorage.setItem("bycs_clicks", JSON.stringify(window.AppStore.clicks));
+}
+if (!localStorage.getItem("bycs_users")) {
+  localStorage.setItem("bycs_users", JSON.stringify(window.AppStore.users));
+}
+if (!localStorage.getItem("bycs_settings")) {
+  localStorage.setItem("bycs_settings", JSON.stringify(window.AppStore.settings));
+}
+if (!localStorage.getItem("bycs_invite_codes")) {
+  localStorage.setItem("bycs_invite_codes", JSON.stringify(window.AppStore.inviteCodes));
+}
+
+/* --- Script: /utils.js --- */
+// Utility Functions & Web Audio API Synthesizer
+window.AppHelpers = {
+  // Load data from LocalStorage
+  loadData: function(key) {
+    return JSON.parse(localStorage.getItem(key));
+  },
+
+  // Save data to LocalStorage
+  saveData: function(key, data) {
+    localStorage.setItem(key, JSON.stringify(data));
+  },
+
+  // Generate unique ID
+  generateId: function() {
+    return 'link-' + Math.random().toString(36).substr(2, 9);
+  },
+
+  // Format currency
+  formatCurrency: function(value) {
+    return new Intl.NumberFormat('en-US', {
+      style: 'currency',
+      currency: 'USD'
+    }).format(value);
+  },
+
+  // Web Audio API Synthesizer for Interactive Sound Effects
+  audioCtx: null,
+
+  initAudio: function() {
+    if (!this.audioCtx) {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+  },
+
+  playTick: function() {
+    this.initAudio();
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+    const osc = this.audioCtx.createOscillator();
+    const gain = this.audioCtx.createGain();
+    
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(800, this.audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.05, this.audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.05);
+    
+    osc.connect(gain);
+    gain.connect(this.audioCtx.destination);
+    
+    osc.start();
+    osc.stop(this.audioCtx.currentTime + 0.05);
+  },
+
+  playSuccess: function() {
+    this.initAudio();
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+    const now = this.audioCtx.currentTime;
+    
+    // Play a nice double chime
+    const playChime = (freq, delay) => {
+      const osc = this.audioCtx.createOscillator();
+      const gain = this.audioCtx.createGain();
+      
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + delay);
+      gain.gain.setValueAtTime(0.1, now + delay);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.3);
+      
+      osc.connect(gain);
+      gain.connect(this.audioCtx.destination);
+      
+      osc.start(now + delay);
+      osc.stop(now + delay + 0.3);
+    };
+
+    playChime(523.25, 0); // C5
+    playChime(659.25, 0.1); // E5
+  },
+
+  playError: function() {
+    this.initAudio();
+    if (this.audioCtx.state === 'suspended') {
+      this.audioCtx.resume();
+    }
+    const osc = this.audioCtx.createOscillator();
+    const gain = this.audioCtx.createGain();
+    
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(150, this.audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.1, this.audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, this.audioCtx.currentTime + 0.2);
+    
+    osc.connect(gain);
+    gain.connect(this.audioCtx.destination);
+    
+    osc.start();
+    osc.stop(this.audioCtx.currentTime + 0.2);
+  },
+
+  // Show Toast Notification
+  showToast: function(message, type = 'success') {
+    const container = document.getElementById('toast-container');
+    if (!container) return;
+
+    const toast = document.createElement('div');
+    toast.className = `toast-slide flex items-center gap-3 px-4 py-3 rounded-xl border text-sm font-medium shadow-lg backdrop-blur-md transition-all duration-300 ${ 
+      type === 'success' 
+        ? 'bg-emerald-950/90 border-emerald-800 text-emerald-300' 
+        : 'bg-rose-950/90 border-rose-800 text-rose-300'
+    }`;
+
+    const icon = type === 'success' ? 'check-circle' : 'alert-circle';
+    toast.innerHTML = `
+      <i data-lucide="${icon}" class="w-5 h-5"></i>
+      <span>${message}</span>
+    `;
+
+    container.appendChild(toast);
+    lucide.createIcons();
+
+    setTimeout(() => {
+      toast.classList.add('opacity-0', 'translate-y-2');
+      setTimeout(() => toast.remove(), 300);
+    }, 3000);
+  }
+};
+
+/* --- Script: /script.js --- */
+// Main Application Controller
+const app = {
+  // State
+  currentView: 'dashboard',
+  currentUser: null,
+  links: [],
+  clicks: [],
+  users: [],
+  settings: {},
+  inviteCodes: [],
+  
+  // Interstitial Flow State
+  interstitialLink: null,
+  interstitialStep: 1,
+  interstitialTimerVal: 0,
+  interstitialInterval: null,
+
+  // Chart Instances
+  charts: {
+    clicks: null,
+    funnel: null,
+    device: null,
+    browser: null,
+    geo: null
+  },
+
+  init: function() {
+    // Load state from LocalStorage
+    this.loadState();
+    
+    // Set up UI bindings
+    this.bindEvents();
+    
+    // Render initial view
+    this.switchView('dashboard');
+    
+    // Render trending articles in interstitial
+    this.renderTrendingArticles();
+
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  },
+
+  loadState: function() {
+    this.currentUser = window.AppStore.currentUser;
+    this.links = AppHelpers.loadData("bycs_links");
+    this.clicks = AppHelpers.loadData("bycs_clicks");
+    this.users = AppHelpers.loadData("bycs_users");
+    this.settings = AppHelpers.loadData("bycs_settings");
+    this.inviteCodes = AppHelpers.loadData("bycs_invite_codes");
+
+    // Sync UI with current user
+    document.getElementById('user-name').innerText = this.currentUser.name;
+    document.getElementById('user-avatar').innerText = this.currentUser.name.charAt(0);
+    document.getElementById('role-selector').value = this.currentUser.role;
+    
+    this.toggleAdminNav();
+  },
+
+  saveState: function() {
+    AppHelpers.saveData("bycs_links", this.links);
+    AppHelpers.saveData("bycs_clicks", this.clicks);
+    AppHelpers.saveData("bycs_users", this.users);
+    AppHelpers.saveData("bycs_settings", this.settings);
+    AppHelpers.saveData("bycs_invite_codes", this.inviteCodes);
+  },
+
+  bindEvents: function() {
+    // Sidebar Navigation
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = btn.getAttribute('data-target');
+        this.switchView(target);
+      });
+    });
+
+    // Role Selector
+    const roleSelector = document.getElementById('role-selector');
+    roleSelector.addEventListener('change', (e) => {
+      const newRole = e.target.value;
+      this.currentUser.role = newRole;
+      this.currentUser.name = newRole === 'admin' ? 'Admin Controller' : 'Demo Creator';
+      
+      document.getElementById('user-name').innerText = this.currentUser.name;
+      document.getElementById('user-avatar').innerText = this.currentUser.name.charAt(0);
+      
+      this.toggleAdminNav();
+      AppHelpers.showToast(`Switched to ${newRole.toUpperCase()} mode`, 'success');
+      
+      if (newRole === 'user' && this.currentView === 'admin') {
+        this.switchView('dashboard');
+      } else {
+        this.renderCurrentView();
+      }
+    });
+
+    // Link Form Submission
+    const linkForm = document.getElementById('link-form');
+    linkForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.handleLinkFormSubmit();
+    });
+
+    // Step Timer Range Input
+    const stepTimerInput = document.getElementById('step-timer');
+    const timerValDisplay = document.getElementById('timer-val-display');
+    stepTimerInput.addEventListener('input', (e) => {
+      timerValDisplay.innerText = `${e.target.value} seconds`;
+    });
+  },
+
+  toggleAdminNav: function() {
+    const adminBtn = document.getElementById('admin-nav-btn');
+    if (this.currentUser.role === 'admin') {
+      adminBtn.classList.remove('hidden');
+    } else {
+      adminBtn.classList.add('hidden');
+    }
+  },
+
+  switchView: function(viewId) {
+    this.currentView = viewId;
+    
+    // Update active state in sidebar
+    const navButtons = document.querySelectorAll('.nav-btn');
+    navButtons.forEach(btn => {
+      const target = btn.getAttribute('data-target');
+      if (target === viewId) {
+        btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 bg-indigo-600 text-white shadow-lg shadow-indigo-600/10";
+      } else {
+        btn.className = "nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 text-slate-400 hover:text-slate-200 hover:bg-slate-900/50";
+      }
+    });
+
+    // Hide all views
+    const views = document.querySelectorAll('.view-section');
+    views.forEach(view => view.classList.add('hidden'));
+
+    // Show target view
+    const targetView = document.getElementById(`view-${viewId}`);
+    if (targetView) {
+      targetView.classList.remove('hidden');
+    }
+
+    this.renderCurrentView();
+    lucide.createIcons();
+  },
+
+  renderCurrentView: function() {
+    if (this.currentView === 'dashboard') {
+      this.renderDashboard();
+    } else if (this.currentView === 'links') {
+      this.renderLinks();
+    } else if (this.currentView === 'create-link') {
+      this.resetLinkForm();
+    } else if (this.currentView === 'admin') {
+      this.renderAdminPanel();
+    } else if (this.currentView === 'settings') {
+      this.renderSettings();
+    }
+  },
+
+  // =================================================================
+  // DASHBOARD & ANALYTICS
+  // =================================================================
+  renderDashboard: function() {
+    // Calculate Stats
+    const userLinks = this.links.filter(l => l.creatorId === this.currentUser.id);
+    const totalViews = userLinks.reduce((sum, l) => sum + l.views, 0);
+    const totalEarnings = userLinks.reduce((sum, l) => sum + l.earnings, 0);
+    const activeLinksCount = userLinks.filter(l => !l.expiry || new Date(l.expiry) > new Date()).length;
+
+    document.getElementById('stat-total-views').innerText = totalViews.toLocaleString();
+    document.getElementById('stat-total-earnings').innerText = AppHelpers.formatCurrency(totalEarnings);
+    document.getElementById('stat-active-links').innerText = activeLinksCount;
+    document.getElementById('stat-avg-cpm').innerText = AppHelpers.formatCurrency(this.settings.globalCpm);
+    document.getElementById('widget-cpm').innerHTML = `${AppHelpers.formatCurrency(this.settings.globalCpm)} <span class="text-xs text-slate-400 font-normal">/ 1k views</span>`;
+
+    // Render Charts
+    this.renderClicksChart();
+    this.renderFunnelChart();
+    this.renderDemographicCharts();
+  },
+
+  renderClicksChart: function() {
+    const ctx = document.getElementById('clicksChart').getContext('2d');
+    if (this.charts.clicks) this.charts.clicks.destroy();
+
+    // Aggregate clicks by date
+    const labels = this.clicks.map(c => c.date);
+    const data = this.clicks.map(c => c.count);
+
+    this.charts.clicks = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: 'Clicks',
+          data: data,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderWidth: 3,
+          fill: true,
+          tension: 0.4,
+          pointBackgroundColor: '#6366f1',
+          pointHoverRadius: 7
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+          y: { grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+  },
+
+  renderFunnelChart: function() {
+    const ctx = document.getElementById('funnelChart').getContext('2d');
+    if (this.charts.funnel) this.charts.funnel.destroy();
+
+    // Calculate funnel steps from click logs
+    let step1 = 0, step2 = 0, step3 = 0, step4 = 0;
+    this.clicks.forEach(c => {
+      if (c.stepReached >= 1) step1 += c.count;
+      if (c.stepReached >= 2) step2 += Math.floor(c.count * 0.85);
+      if (c.stepReached >= 3) step3 += Math.floor(c.count * 0.70);
+      if (c.stepReached >= 4) step4 += Math.floor(c.count * 0.60);
+    });
+
+    this.charts.funnel = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Step 1', 'Step 2', 'Step 3', 'Step 4 (Redirect)'],
+        datasets: [{
+          data: [step1, step2, step3, step4],
+          backgroundColor: ['#4f46e5', '#6366f1', '#818cf8', '#a5b4fc'],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+          y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+  },
+
+  renderDemographicCharts: function() {
+    // Device Chart
+    const deviceCtx = document.getElementById('deviceChart').getContext('2d');
+    if (this.charts.device) this.charts.device.destroy();
+    this.charts.device = new Chart(deviceCtx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Desktop', 'Mobile', 'Tablet'],
+        datasets: [{
+          data: [45, 48, 7],
+          backgroundColor: ['#6366f1', '#ec4899', '#14b8a6'],
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#94a3b8', boxWidth: 12 } }
+        }
+      }
+    });
+
+    // Browser Chart
+    const browserCtx = document.getElementById('browserChart').getContext('2d');
+    if (this.charts.browser) this.charts.browser.destroy();
+    this.charts.browser = new Chart(browserCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Chrome', 'Safari', 'Firefox', 'Edge'],
+        datasets: [{
+          data: [55, 25, 12, 8],
+          backgroundColor: '#818cf8',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+          y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+
+    // Geo Chart
+    const geoCtx = document.getElementById('geoChart').getContext('2d');
+    if (this.charts.geo) this.charts.geo.destroy();
+    this.charts.geo = new Chart(geoCtx, {
+      type: 'bar',
+      data: {
+        labels: ['USA', 'UK', 'Germany', 'Canada', 'India'],
+        datasets: [{
+          data: [40, 20, 15, 15, 10],
+          backgroundColor: '#ec4899',
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: 'y',
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#94a3b8' } },
+          y: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+        }
+      }
+    });
+  },
+
+  // =================================================================
+  // LINK MANAGEMENT
+  // =================================================================
+  renderLinks: function() {
+    const tableBody = document.getElementById('links-table-body');
+    const emptyState = document.getElementById('links-empty-state');
+    tableBody.innerHTML = '';
+
+    const userLinks = this.links.filter(l => l.creatorId === this.currentUser.id);
+
+    if (userLinks.length === 0) {
+      emptyState.classList.remove('hidden');
+      return;
+    } else {
+      emptyState.classList.add('hidden');
+    }
+
+    userLinks.forEach(link => {
+      const isExpired = link.expiry && new Date(link.expiry) < new Date();
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-slate-900/20 transition-all";
+      tr.innerHTML = `
+        <td class="px-6 py-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-indigo-400 cursor-pointer hover:underline" onclick="app.simulateVisit('${link.id}')">${link.shortUrl}</span>
+              <button onclick="app.copyToClipboard('${link.shortUrl}')" class="text-slate-500 hover:text-slate-300 transition-all">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <span class="text-xs text-slate-500 block truncate max-w-xs">${link.originalUrl}</span>
+          </div>
+        </td>
+        <td class="px-6 py-4 font-mono font-semibold text-slate-300">${link.views.toLocaleString()}</td>
+        <td class="px-6 py-4 font-mono font-semibold text-emerald-400">${AppHelpers.formatCurrency(link.earnings)}</td>
+        <td class="px-6 py-4">
+          <div class="flex flex-wrap gap-1.5">
+            ${link.password ? '<span class="text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20 px-2 py-0.5 rounded-full">Password</span>' : ''}
+            ${isExpired ? '<span class="text-[10px] bg-rose-500/10 text-rose-400 border border-rose-500/20 px-2 py-0.5 rounded-full">Expired</span>' : '<span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full">Active</span>'}
+            <span class="text-[10px] bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 px-2 py-0.5 rounded-full">${link.stepTimer}s Timer</span>
+          </div>
+        </td>
+        <td class="px-6 py-4 text-right">
+          <div class="flex items-center justify-end gap-2">
+            <button onclick="app.editLink('${link.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-slate-200 transition-all">
+              <i data-lucide="edit-3" class="w-4 h-4"></i>
+            </button>
+            <button onclick="app.deleteLink('${link.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-400 hover:text-rose-300 transition-all">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    });
+
+    lucide.createIcons();
+  },
+
+  handleLinkFormSubmit: function() {
+    const editId = document.getElementById('edit-link-id').value;
+    const destUrl = document.getElementById('dest-url').value;
+    const alias = document.getElementById('custom-alias').value.trim();
+    const password = document.getElementById('link-password').value;
+    const expiry = document.getElementById('link-expiry').value;
+    const stepTimer = parseInt(document.getElementById('step-timer').value);
+
+    // Validate Alias uniqueness
+    const finalAlias = alias || Math.random().toString(36).substr(2, 6);
+    const aliasExists = this.links.some(l => l.alias === finalAlias && l.id !== editId);
+    if (aliasExists) {
+      AppHelpers.showToast("Custom alias already exists!", "error");
+      AppHelpers.playError();
+      return;
+    }
+
+    if (editId) {
+      // Edit Mode
+      const linkIndex = this.links.findIndex(l => l.id === editId);
+      if (linkIndex !== -1) {
+        this.links[linkIndex] = {
+          ...this.links[linkIndex],
+          originalUrl: destUrl,
+          shortUrl: `bycs.tools/${finalAlias}`,
+          alias: finalAlias,
+          password: password,
+          expiry: expiry,
+          stepTimer: stepTimer
+        };
+        AppHelpers.showToast("Link updated successfully!", "success");
+      }
+    } else {
+      // Create Mode
+      const newLink = {
+        id: AppHelpers.generateId(),
+        originalUrl: destUrl,
+        shortUrl: `bycs.tools/${finalAlias}`,
+        alias: finalAlias,
+        password: password,
+        expiry: expiry,
+        stepTimer: stepTimer,
+        creatorId: this.currentUser.id,
+        views: 0,
+        earnings: 0.00,
+        createdAt: new Date().toISOString().split('T')[0]
+      };
+      this.links.push(newLink);
+      AppHelpers.showToast("Short link generated!", "success");
+    }
+
+    this.saveState();
+    AppHelpers.playSuccess();
+    this.switchView('links');
+  },
+
+  editLink: function(id) {
+    const link = this.links.find(l => l.id === id);
+    if (!link) return;
+
+    this.switchView('create-link');
+    
+    document.getElementById('form-title').innerText = "Edit Shortened Link";
+    document.getElementById('submit-btn-text').innerText = "Update Link";
+    document.getElementById('edit-link-id').value = link.id;
+    document.getElementById('dest-url').value = link.originalUrl;
+    document.getElementById('custom-alias').value = link.alias;
+    document.getElementById('link-password').value = link.password;
+    document.getElementById('link-expiry').value = link.expiry;
+    document.getElementById('step-timer').value = link.stepTimer;
+    document.getElementById('timer-val-display').innerText = `${link.stepTimer} seconds`;
+  },
+
+  deleteLink: function(id) {
+    if (confirm("Are you sure you want to delete this link?")) {
+      this.links = this.links.filter(l => l.id !== id);
+      this.saveState();
+      AppHelpers.showToast("Link deleted successfully.", "success");
+      this.renderLinks();
+    }
+  },
+
+  resetLinkForm: function() {
+    document.getElementById('form-title').innerText = "Shorten a New Link";
+    document.getElementById('submit-btn-text').innerText = "Generate Short Link";
+    document.getElementById('edit-link-id').value = '';
+    document.getElementById('link-form').reset();
+    document.getElementById('step-timer').value = 5;
+    document.getElementById('timer-val-display').innerText = "5 seconds";
+  },
+
+  copyToClipboard: function(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      AppHelpers.showToast("Copied to clipboard!", "success");
+    });
+  },
+
+  // =================================================================
+  // INTERSTITIAL FLOW (VISITOR EXPERIENCE)
+  // =================================================================
+  simulateVisit: function(linkId) {
+    const link = this.links.find(l => l.id === linkId);
+    if (!link) return;
+
+    // Check Expiration
+    if (link.expiry && new Date(link.expiry) < new Date()) {
+      AppHelpers.showToast("This link has expired!", "error");
+      AppHelpers.playError();
+      return;
+    }
+
+    this.interstitialLink = link;
+    this.interstitialStep = 1;
+    
+    // Show Interstitial Overlay
+    const overlay = document.getElementById('interstitial-overlay');
+    overlay.classList.remove('hidden');
+
+    // Check Password Gate
+    if (link.password) {
+      document.getElementById('password-gate').classList.remove('hidden');
+      document.getElementById('gate-password-input').value = '';
+      document.getElementById('gate-error-msg').classList.add('hidden');
+    } else {
+      this.startStepTimer();
+    }
+  },
+
+  verifyGatePassword: function() {
+    const input = document.getElementById('gate-password-input').value;
+    if (input === this.interstitialLink.password) {
+      document.getElementById('password-gate').classList.add('hidden');
+      AppHelpers.playSuccess();
+      this.startStepTimer();
+    } else {
+      document.getElementById('gate-error-msg').classList.remove('hidden');
+      AppHelpers.playError();
+    }
+  },
+
+  startStepTimer: function() {
+    clearInterval(this.interstitialInterval);
+    this.interstitialTimerVal = this.interstitialLink.stepTimer;
+    
+    const timerDisplay = document.getElementById('interstitial-timer');
+    const proceedBtn = document.getElementById('interstitial-proceed-btn');
+    const stepBadge = document.getElementById('interstitial-step-badge');
+    const progressBar = document.getElementById('interstitial-progress-bar');
+
+    // Update UI
+    timerDisplay.innerText = `${this.interstitialTimerVal}s`;
+    stepBadge.innerText = `Step ${this.interstitialStep} of 4`;
+    progressBar.style.width = `${(this.interstitialStep / 4) * 100}%`;
+
+    // Disable Proceed Button
+    proceedBtn.disabled = true;
+    proceedBtn.className = "flex items-center gap-2 bg-slate-800 text-slate-500 px-6 py-2.5 rounded-xl font-bold text-sm transition-all cursor-not-allowed";
+    proceedBtn.onclick = null;
+
+    // Log Step Click (for Churn Funnel)
+    this.logStepClick(this.interstitialStep);
+
+    // Start Countdown
+    this.interstitialInterval = setInterval(() => {
+      this.interstitialTimerVal--;
+      timerDisplay.innerText = `${this.interstitialTimerVal}s`;
+      AppHelpers.playTick();
+
+      if (this.interstitialTimerVal <= 0) {
+        clearInterval(this.interstitialInterval);
+        
+        // Enable Proceed Button with Pulsing Glow
+        proceedBtn.disabled = false;
+        proceedBtn.className = "flex items-center gap-2 bg-indigo-600 hover:bg-indigo-500 text-white px-6 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer pulse-proceed";
+        proceedBtn.onclick = () => this.handleProceed();
+      }
+    }, 1000);
+  },
+
+  handleProceed: function() {
+    AppHelpers.playSuccess();
+    if (this.interstitialStep < 4) {
+      this.interstitialStep++;
+      this.startStepTimer();
+    } else {
+      // Final Redirect
+      this.completeInterstitialFlow();
+    }
+  },
+
+  completeInterstitialFlow: function() {
+    clearInterval(this.interstitialInterval);
+    
+    // Credit Earnings to Creator
+    const linkIndex = this.links.findIndex(l => l.id === this.interstitialLink.id);
+    if (linkIndex !== -1) {
+      this.links[linkIndex].views++;
+      // CPM calculation: (CPM / 1000) per view
+      const earningsPerView = this.settings.globalCpm / 1000;
+      this.links[linkIndex].earnings += earningsPerView;
+    }
+
+    // Log Final Success Click
+    this.logStepClick(4);
+    this.saveState();
+
+    AppHelpers.showToast("Verification complete! Redirecting...", "success");
+    
+    setTimeout(() => {
+      this.exitInterstitial();
+      // Simulate redirection by opening original URL in new tab
+      window.open(this.interstitialLink.originalUrl, '_blank');
+    }, 1500);
+  },
+
+  exitInterstitial: function() {
+    clearInterval(this.interstitialInterval);
+    document.getElementById('interstitial-overlay').classList.add('hidden');
+    document.getElementById('password-gate').classList.add('hidden');
+    this.renderCurrentView();
+  },
+
+  logStepClick: function(step) {
+    // Add a simulated click log for analytics
+    const today = new Date().toISOString().split('T')[0];
+    const devices = ['Desktop', 'Mobile', 'Tablet'];
+    const browsers = ['Chrome', 'Safari', 'Firefox', 'Edge'];
+    const geos = ['United States', 'United Kingdom', 'Germany', 'Canada', 'India'];
+
+    const randomDevice = devices[Math.floor(Math.random() * devices.length)];
+    const randomBrowser = browsers[Math.floor(Math.random() * browsers.length)];
+    const randomGeo = geos[Math.floor(Math.random() * geos.length)];
+
+    this.clicks.push({
+      date: today,
+      count: 1,
+      device: randomDevice,
+      browser: randomBrowser,
+      geo: randomGeo,
+      stepReached: step
+    });
+  },
+
+  renderTrendingArticles: function() {
+    const grid = document.getElementById('trending-articles-grid');
+    grid.innerHTML = '';
+
+    window.AppStore.trendingArticles.forEach(art => {
+      const card = document.createElement('div');
+      card.className = "border border-slate-800 bg-slate-900/40 rounded-2xl overflow-hidden hover:border-indigo-500/50 transition-all duration-300 flex flex-col cursor-pointer";
+      card.innerHTML = `
+        <div class="h-40 overflow-hidden relative">
+          <img src="${art.image}" alt="${art.title}" class="w-full h-full object-cover hover:scale-105 transition-all duration-500">
+          <span class="absolute top-3 left-3 bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full uppercase tracking-wider">${art.category}</span>
+        </div>
+        <div class="p-5 flex-1 flex flex-col justify-between space-y-3">
+          <h4 class="font-bold text-slate-200 text-sm line-clamp-2 hover:text-indigo-400 transition-all">${art.title}</h4>
+          <div class="flex items-center justify-between text-xs text-slate-500">
+            <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5"></i> ${art.readTime}</span>
+            <span class="flex items-center gap-1 text-indigo-400 font-semibold">Read Article <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+          </div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  },
+
+  // =================================================================
+  // ADMINISTRATIVE CONTROLS
+  // =================================================================
+  renderAdminPanel: function() {
+    this.renderAdminLinks();
+    this.renderAdminUsers();
+    
+    // Global Settings Tab Inputs
+    document.getElementById('global-cpm').value = this.settings.globalCpm;
+    document.getElementById('global-maintenance').checked = this.settings.maintenanceMode;
+  },
+
+  switchAdminTab: function(tabId) {
+    const tabs = ['links', 'users', 'settings'];
+    tabs.forEach(t => {
+      const btn = document.getElementById(`admin-tab-${t}-btn`);
+      const content = document.getElementById(`admin-tab-${t}`);
+      if (t === tabId) {
+        btn.className = "pb-4 text-sm font-semibold border-b-2 border-indigo-500 text-indigo-400 transition-all";
+        content.classList.remove('hidden');
+      } else {
+        btn.className = "pb-4 text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition-all";
+        content.classList.add('hidden');
+      }
+    });
+    lucide.createIcons();
+  },
+
+  renderAdminLinks: function() {
+    const tableBody = document.getElementById('admin-links-table-body');
+    tableBody.innerHTML = '';
+
+    this.links.forEach(link => {
+      const creator = this.users.find(u => u.id === link.creatorId) || { name: "Unknown" };
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-slate-900/20 transition-all";
+      tr.innerHTML = `
+        <td class="px-6 py-4 font-semibold text-slate-300">${creator.name}</td>
+        <td class="px-6 py-4">
+          <div class="space-y-1">
+            <span class="font-bold text-indigo-400 cursor-pointer hover:underline" onclick="app.simulateVisit('${link.id}')">${link.shortUrl}</span>
+            <span class="text-xs text-slate-500 block truncate max-w-xs">${link.originalUrl}</span>
+          </div>
+        </td>
+        <td class="px-6 py-4 font-mono text-slate-300">${link.views.toLocaleString()}</td>
+        <td class="px-6 py-4 font-mono text-slate-300">${link.stepTimer}s</td>
+        <td class="px-6 py-4 text-right">
+          <button onclick="app.deleteLinkAdmin('${link.id}')" class="p-1.5 rounded-lg hover:bg-slate-800 text-rose-400 hover:text-rose-300 transition-all">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  },
+
+  renderAdminUsers: function() {
+    const tableBody = document.getElementById('admin-users-table-body');
+    tableBody.innerHTML = '';
+
+    this.users.forEach(user => {
+      const tr = document.createElement('tr');
+      tr.className = "hover:bg-slate-900/20 transition-all";
+      tr.innerHTML = `
+        <td class="px-6 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-400 font-bold text-xs">
+              ${user.name.charAt(0)}
+            </div>
+            <div>
+              <span class="font-semibold text-slate-200 block">${user.name}</span>
+              <span class="text-xs text-slate-500 block">${user.email}</span>
+            </div>
+          </div>
+        </td>
+        <td class="px-6 py-4">
+          <select onchange="app.changeUserRole('${user.id}', this.value)" class="bg-slate-950 border border-slate-800 text-xs rounded-lg px-2 py-1 text-slate-300 focus:outline-none">
+            <option value="user" ${user.role === 'user' ? 'selected' : ''}>User</option>
+            <option value="admin" ${user.role === 'admin' ? 'selected' : ''}>Admin</option>
+          </select>
+        </td>
+        <td class="px-6 py-4">
+          <span class="text-[10px] px-2.5 py-1 rounded-full border font-bold ${ 
+            user.status === 'active' 
+              ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20' 
+              : 'bg-rose-500/10 text-rose-400 border-rose-500/20'
+          }">${user.status.toUpperCase()}</span>
+        </td>
+        <td class="px-6 py-4 font-mono text-slate-300">${user.linksCount}</td>
+        <td class="px-6 py-4 text-right">
+          <button onclick="app.toggleUserSuspension('${user.id}')" class="text-xs font-semibold px-3 py-1.5 rounded-lg border transition-all ${ 
+            user.status === 'active' 
+              ? 'border-rose-500/30 text-rose-400 hover:bg-rose-500/10' 
+              : 'border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/10'
+          }">
+            ${user.status === 'active' ? 'Suspend' : 'Activate'}
+          </button>
+        </td>
+      `;
+      tableBody.appendChild(tr);
+    });
+  },
+
+  deleteLinkAdmin: function(id) {
+    if (confirm("Admin Action: Delete this link globally?")) {
+      this.links = this.links.filter(l => l.id !== id);
+      this.saveState();
+      AppHelpers.showToast("Link deleted globally.", "success");
+      this.renderAdminLinks();
+    }
+  },
+
+  changeUserRole: function(userId, newRole) {
+    const userIndex = this.users.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+      this.users[userIndex].role = newRole;
+      this.saveState();
+      AppHelpers.showToast(`User role updated to ${newRole.toUpperCase()}`, "success");
+    }
+  },
+
+  toggleUserSuspension: function(userId) {
+    const userIndex = this.users.findIndex(u => u.id === userId);
+    if (userIndex !== -1) {
+      const currentStatus = this.users[userIndex].status;
+      this.users[userIndex].status = currentStatus === 'active' ? 'suspended' : 'active';
+      this.saveState();
+      AppHelpers.showToast(`User status updated.`, "success");
+      this.renderAdminUsers();
+    }
+  },
+
+  generateInviteCode: function() {
+    const code = `INVITE-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
+    this.inviteCodes.push(code);
+    this.saveState();
+
+    const container = document.getElementById('invite-codes-container');
+    container.classList.remove('hidden');
+    document.getElementById('generated-invite-code').innerText = code;
+    AppHelpers.showToast("Invite code generated!", "success");
+    AppHelpers.playSuccess();
+  },
+
+  copyInviteCode: function() {
+    const code = document.getElementById('generated-invite-code').innerText;
+    this.copyToClipboard(code);
+  },
+
+  saveGlobalSettings: function() {
+    const cpm = parseFloat(document.getElementById('global-cpm').value);
+    const maintenance = document.getElementById('global-maintenance').checked;
+
+    this.settings.globalCpm = cpm;
+    this.settings.maintenanceMode = maintenance;
+    this.saveState();
+
+    AppHelpers.showToast("Global configurations saved!", "success");
+    AppHelpers.playSuccess();
+    this.renderCurrentView();
+  },
+
+  // =================================================================
+  // USER SETTINGS
+  // =================================================================
+  renderSettings: function() {
+    document.getElementById('settings-display-name').value = this.currentUser.name;
+    document.getElementById('settings-email').value = this.currentUser.email;
+  },
+
+  saveUserSettings: function() {
+    const name = document.getElementById('settings-display-name').value;
+    const email = document.getElementById('settings-email').value;
+
+    this.currentUser.name = name;
+    this.currentUser.email = email;
+    
+    // Update in users list too
+    const userIndex = this.users.findIndex(u => u.id === this.currentUser.id);
+    if (userIndex !== -1) {
+      this.users[userIndex].name = name;
+      this.users[userIndex].email = email;
+    }
+
+    this.saveState();
+    AppHelpers.showToast("Profile settings updated!", "success");
+    AppHelpers.playSuccess();
+    this.loadState();
+  }
+};
+
+// Initialize App on DOM Load
+document.addEventListener('DOMContentLoaded', () => {
+  app.init();
+});
+</script></body>
+</html>
